@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma IMPACT - App do Colaborador</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body onload="initApp()">
+    <!-- Tela de Login -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <h1>IMPACT</h1>
+                <p class="subtitle">Sua jornada sustentável começa aqui.</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="usuario">Usuário</label>
+                    <input type="text" id="usuario" placeholder="Digite seu usuário" required>
+                </div>
+                <div class="input-group">
+                    <label for="empresa">Nome da Empresa</label>
+                    <input type="text" id="empresa" placeholder="Digite o nome da empresa" required>
+                </div>
+                <div class="input-group">
+                    <label for="cargo">Cargo</label>
+                    <input type="text" id="cargo" placeholder="Ex: Analista de Sustentabilidade" required>
+                </div>
+                <button type="submit" class="btn-login">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Principal -->
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Sidebar Lateral -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>IMPACT</h2>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-item active" onclick="showTab('dashboard', this)"><i class="fas fa-home"></i> Início</li>
+                <li class="nav-item" onclick="showTab('metas', this)"><i class="fas fa-target"></i> Minhas Metas</li>
+                <li class="nav-item" onclick="showTab('desempenho', this)"><i class="fas fa-chart-line"></i> Pontuação</li>
+                <li class="nav-item" onclick="showTab('ranking-aba', this)"><i class="fas fa-trophy"></i> Ranking</li>
+                <li class="nav-item" onclick="showTab('premiacoes', this)"><i class="fas fa-gift"></i> Premiações</li>
+                <li class="nav-item" onclick="showTab('impacto', this)"><i class="fas fa-leaf"></i> Impacto</li>
+                <li class="nav-item" onclick="showTab('campanhas-especiais', this)"><i class="fas fa-bullhorn"></i> Campanhas</li>
+                <li class="nav-item" onclick="showTab('perfil', this)"><i class="fas fa-user"></i> Perfil</li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-modern btn-ghost" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Conteúdo Principal -->
+        <div class="main-content">
+            <div class="header">
+                <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>IMPACT</h1>
+                <div class="header-actions">
+                    <div class="notifications" onclick="showNotifications()"><i class="fas fa-bell"></i><span class="badge">3</span></div>
+                    <div class="user-chip">
+                        <span id="header-user">Usuário</span>
+                        <small id="header-cargo">Cargo</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="content dashboard active">
+                <div class="saudacao">
+                    <i class="fas fa-sun"></i> Olá, <span id="user-name">Usuário</span>! Bem-vindo de volta.
+                </div>
+                <div class="daily-challenge card">
+                    <h3><i class="fas fa-fire"></i> Desafio Diário</h3>
+                    <p>Recicle 1kg hoje e ganhe 50 XP extra!</p>
+                    <button class="btn-modern" onclick="acceptChallenge()">Aceitar</button>
+                </div>
+                <div class="resumo-metas card">
+                    <h3><i class="fas fa-list-check"></i> Metas Ativas</h3>
+                    <p>Reciclagem: 5/10 kg</p>
+                    <p>Transporte Sustentável: 3/5 dias</p>
+                    <button class="btn-modern" onclick="showReportModal()">Ver Relatório Detalhado</button>
+                </div>
+                <div class="pontuacao card">
+                    <div>
+                        <h4><i class="fas fa-star"></i> Pontuação: <span id="score-total">1.250</span> pts</h4>
+                        <p>XP: <span id="score-xp">500</span></p>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-level-up-alt"></i> Nível <span id="level-number">5</span> - <span id="level-title">Eco-Warrior</span></h4>
+                        <p>Próximo: <span id="next-level">200</span> XP</p>
+                    </div>
+                </div>
+                <div class="ranking card">
+                    <h3><i class="fas fa-medal"></i> Seu Ranking</h3>
+                    <p>3º lugar! Compare com colegas.</p>
+                </div>
+                <div class="campanhas card">
+                    <h3><i class="fas fa-calendar-alt"></i> Destaques</h3>
+                    <p>Desafio Verde - Ativo até 15/10</p>
+                    <p>Campanha Mobilidade: bônus de 100 pts até sexta</p>
+                </div>
+            </div>
+
+            <!-- Metas -->
+            <div class="content metas">
+                <h2><i class="fas fa-target"></i> Minhas Metas</h2>
+                <div class="filters">
+                    <button class="btn-modern" onclick="filterMetas('all')">Todas</button>
+                    <button class="btn-modern" onclick="filterMetas('ambiental')">Ambiental</button>
+                    <button class="btn-modern" onclick="filterMetas('social')">Social</button>
+                    <button class="btn-modern" onclick="filterMetas('pessoal')">Pessoal</button>
+                </div>
+                <div class="meta-item card ambiental">
+                    <h3>Reciclagem</h3>
+                    <p>Recicle 10kg.</p>
+                    <div class="meta-info">
+                        <span>Prazo: 30/10</span>
+                        <span>Pontos: 120</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill animate" style="width: 50%;"></div>
+                    </div>
+                    <button class="btn-modern" onclick="openUploadModal()">Enviar Comprovação</button>
+                </div>
+                <div class="meta-item card social">
+                    <h3>Voluntariado</h3>
+                    <p>5h de ações sociais.</p>
+                    <div class="meta-info">
+                        <span>Prazo: 18/10</span>
+                        <span>Pontos: 180</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill animate" style="width: 80%;"></div>
+                    </div>
+                    <button class="btn-modern" onclick="openUploadModal()">Enviar Comprovação</button>
+                </div>
+                <div class="meta-item card pessoal">
+                    <h3>Redução de Energia</h3>
+                    <p>Economize 20% em energia.</p>
+                    <div class="meta-info">
+                        <span>Prazo: 25/10</span>
+                        <span>Pontos: 150</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill animate" style="width: 30%;"></div>
+                    </div>
+                    <button class="btn-modern" onclick="openUploadModal()">Enviar Comprovação</button>
+                </div>
+            </div>
+
+            <!-- Pontuação e Desempenho -->
+            <div class="content desempenho">
+                <h2><i class="fas fa-chart-line"></i> Pontuação e Desempenho</h2>
+                <div class="evolution-chart card">
+                    <h3>Evolução Mensal</h3>
+                    <div class="bar animate" style="height: 60px;">Jan: 800 pts</div>
+                    <div class="bar animate" style="height: 80px;">Fev: 1000 pts</div>
+                    <div class="bar animate" style="height: 100px;">Mar: 1250 pts</div>
+                </div>
+                <p>Metas concluídas: 8 | Comparação: Acima da média!</p>
+                <div class="badges">
+                    <div class="badge-item unlocked"><i class="fas fa-trophy"></i> Ouro</div>
+                    <div class="badge-item unlocked"><i class="fas fa-leaf"></i> Sustentável</div>
+                    <div class="badge-item locked"><i class="fas fa-bicycle"></i> Mobilidade</div>
+                    <div class="badge-item locked"><i class="fas fa-heart"></i> Social</div>
+                </div>
+            </div>
+
+            <!-- Ranking -->
+            <div class="content ranking-aba">
+                <h2><i class="fas fa-trophy"></i> Ranking</h2>
+                <div class="ranking-filters">
+                    <button class="btn-modern" onclick="filterRanking('all')">Todos</button>
+                    <button class="btn-modern" onclick="filterRanking('rh')">RH</button>
+                    <button class="btn-modern" onclick="filterRanking('ti')">TI</button>
+                    <button class="btn-modern" onclick="filterRanking('vendas')">Vendas</button>
+                </div>
+                <ul class="ranking-list" id="ranking-list">
+                    <li class="ranking-item top1 animate"><i class="fas fa-crown"></i> 1. Maria (RH) - 1.500 pts</li>
+                    <li class="ranking-item top2 animate"><i class="fas fa-medal"></i> 2. Pedro (TI) - 1.400 pts</li>
+                    <li class="ranking-item user animate"><i class="fas fa-user-circle"></i> 3. Você (TI) - 1.250 pts</li>
+                    <li class="ranking-item animate">4. Ana (RH) - 1.100 pts</li>
+                    <li class="ranking-item animate">5. João (Vendas) - 1.050 pts</li>
+                </ul>
+                <button class="btn-modern" onclick="challengeFriend()">Desafiar Amigo</button>
+            </div>
+
+            <!-- Premiações -->
+            <div class="content premiacoes">
+                <h2><i class="fas fa-gift"></i> Premiações</h2>
+                <div class="premio-item card">
+                    <h3>Desconto EcoShop</h3>
+                    <p>Parceiro: EcoShop</p>
+                    <button class="btn-modern" onclick="redeemReward(200, 'Desconto EcoShop')">Resgatar (200 pts)</button>
+                </div>
+                <div class="premio-item card">
+                    <h3>Curso Online</h3>
+                    <p>Parceiro: EcoAcademy</p>
+                    <button class="btn-modern" onclick="redeemReward(500, 'Curso Online')">Resgatar (500 pts)</button>
+                </div>
+                <div class="history">
+                    <h3>Histórico</h3>
+                    <ul id="reward-history">
+                        <li>Resgatado: Desconto EcoShop (200 pts)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Impacto -->
+            <div class="content impacto">
+                <h2><i class="fas fa-leaf"></i> Impacto Gerado</h2>
+                <div class="impact-chart card">
+                    <div class="impact-bar animate" style="width: 70%;"><i class="fas fa-recycle"></i> 50kg Resíduos</div>
+                    <div class="impact-bar animate" style="width: 50%;"><i class="fas fa-cloud"></i> 20kg CO₂</div>
+                    <div class="impact-bar animate" style="width: 90%;"><i class="fas fa-clock"></i> 10h Voluntariado</div>
+                </div>
+                <button class="btn-modern" onclick="shareImpact()">Compartilhar nas Redes</button>
+            </div>
+
+            <!-- Campanhas -->
+            <div class="content campanhas-especiais">
+                <h2><i class="fas fa-bullhorn"></i> Campanhas</h2>
+                <div class="campanha-item card">
+                    <h3>Desafio Verde</h3>
+                    <div class="countdown">Tempo restante: <span id="countdown">3 dias</span></div>
+                    <button class="btn-modern" id="campaign-btn" onclick="joinCampaign()">Participar</button>
+                </div>
+            </div>
+
+            <!-- Perfil -->
+            <div class="content perfil">
+                <h2><i class="fas fa-user"></i> Perfil</h2>
+                <div class="perfil-info">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='100%' height='100%' fill='%232E7D32'/><text x='50%' y='55%' font-size='32' text-anchor='middle' fill='white'>I</text></svg>" alt="Foto" class="avatar" onclick="changeAvatar()">
+                    <div class="perfil-dados" id="perfil-dados">
+                        <p><strong>Usuário:</strong> <span id="profile-user">Usuário</span></p>
+                        <p><strong>Empresa:</strong> <span id="profile-empresa">Empresa</span></p>
+                        <p><strong>Cargo:</strong> <span id="profile-cargo">Cargo</span></p>
+                        <p>Histórico: 20 metas</p>
+                        <p>Nível: 5 - Eco-Warrior</p>
+                        <p>Medalhas: 5</p>
+                    </div>
+                    <div class="perfil-buttons">
+                        <button class="btn-modern" id="edit-btn" onclick="toggleEditMode()"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-modern" id="save-btn" style="display: none;" onclick="saveProfile()"><i class="fas fa-save"></i> Salvar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Enviar Comprovação</h3>
+            <input type="file" id="file-upload">
+            <button class="btn-modern" onclick="submitUpload()">Enviar</button>
+        </div>
+    </div>
+
+    <div id="report-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Relatório Detalhado</h3>
+            <p>Metas concluídas: 8/10</p>
+            <p>Impacto total: 70kg resíduos reciclados</p>
+            <div class="chart-placeholder">Gráfico aqui (simulado)</div>
+        </div>
+    </div>
+
+    <div id="notifications-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Notificações</h3>
+            <ul class="notification-list">
+                <li>Você está a 2 metas de alcançar o nível 6.</li>
+                <li>Campanha Mobilidade Verde com bônus ativo.</li>
+                <li>Novo parceiro disponível: EcoAcademy.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
